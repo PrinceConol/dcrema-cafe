@@ -1,4 +1,4 @@
-const C='dcrema-v1',F=['./','index.html','css/styles.css','config.js','js/app.js','js/state.js','js/views.js','js/dialogs.js','js/events.js','js/data.js','js/firebase.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/logo.png'];
+const C='dcrema-v2',F=['./','index.html','style.css','config.js','app.js','state.js','views.js','dialogs.js','events.js','data.js','firebase.js','manifest.webmanifest','icon-192.png','icon-512.png','logo.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{
