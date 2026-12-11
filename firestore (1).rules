@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // Put the owner/staff emails you create in Firebase Authentication here.
+    function staff() {
+      return request.auth != null && 'email' in request.auth.token
+        && request.auth.token.email in ['owner@example.com'];
+    }
+    match /menu/{id}     { allow read: if true; allow write: if staff(); }
+    match /settings/{id} { allow read: if true; allow write: if staff(); }
+    match /orders/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'Pending';
+      allow read: if staff() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow update: if staff();
+    }
+  }
+}
