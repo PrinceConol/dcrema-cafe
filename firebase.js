@@ -4,7 +4,7 @@ import { getFirestore, collection, doc, onSnapshot, addDoc, updateDoc, setDoc, d
   from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { getAuth, onAuthStateChanged, signInAnonymously, signInWithEmailAndPassword, signOut }
   from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { firebaseConfig } from '../config.js';
+import { firebaseConfig } from './config.js';
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
