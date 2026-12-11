@@ -1,5 +1,5 @@
 // Entry point: checks config, connects live data, starts the UI.
-import { firebaseConfig, BRAND } from '../config.js';
+import { firebaseConfig, BRAND } from './config.js';
 import { S, ui, $ } from './state.js';
 import { draw, redraw } from './views.js';
 
