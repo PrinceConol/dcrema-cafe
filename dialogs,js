@@ -1,0 +1,36 @@
+// Customize-item and checkout pop-ups.
+import { S, ui, $, esc, peso } from './state.js';
+import { draw } from './views.js';
+
+const SZ = [['Regular', 0], ['Large', 30]];
+const SG = [['0% sugar', 0], ['50% sugar', 0], ['100% sugar', 0]];
+const IC = [['No ice', 0], ['Less ice', 0], ['Regular ice', 0]];
+const chips = (n, o, d) => `<div class="chips">` + o.map((x, i) => `<label><input type="radio" name="${n}" value="${i}" ${i === d ? 'checked' : ''}>${x[0]}${x[1] ? ' +₱' + x[1] : ''}</label>`).join('') + `</div>`;
+
+export function openItem(id) {
+  const m = S.menu.find(x => x.id === id);
+  if (!m) return;
+  ui.pending = m;
+  if (!m.d) { ui.cart.push({ n: m.n, o: '', p: m.p }); draw(); return; }
+  const d = $('#dlg');
+  d.innerHTML = `<h2 style="margin-top:0">${esc(m.n)}</h2><form method="dialog" id="f"><fieldset><legend>Size</legend>${chips('sz', SZ, 0)}</fieldset><fieldset><legend>Sugar</legend>${chips('sg', SG, 2)}</fieldset><fieldset><legend>Ice</legend>${chips('ic', IC, 2)}</fieldset><fieldset><legend>Add-ons</legend><div class="chips"><label><input type="checkbox" name="ao" value="Extra shot:30">Extra shot +₱30</label><label><input type="checkbox" name="ao" value="Oat milk:40">Oat milk +₱40</label></div></fieldset><div style="display:flex;gap:8px"><button class="btn alt" value="x" style="flex:1">Cancel</button><button class="btn" value="ok" style="flex:2">Add to order</button></div></form>`;
+  d.showModal();
+}
+
+export function addToCart(form) {
+  const pick = (n, a) => a[+form.get(n)];
+  const sz = pick('sz', SZ), sg = pick('sg', SG), ic = pick('ic', IC);
+  const ao = form.getAll('ao').map(x => x.split(':'));
+  ui.cart.push({ n: ui.pending.n, o: [sz[0], sg[0], ic[0], ...ao.map(x => x[0])].join(', '), p: ui.pending.p + sz[1] + ao.reduce((a, x) => a + +x[1], 0) });
+  draw();
+}
+
+export function openCheckout() {
+  const d = $('#dlg'), t = ui.cart.reduce((a, c) => a + c.p, 0);
+  d.innerHTML = `<h2 style="margin-top:0">Your order</h2>` + ui.cart.map((c, i) => `<div class="row"><div class="g"><div class="name">${esc(c.n)}</div><div class="sub">${esc(c.o)}</div></div><span class="price">${peso(c.p)}</span><button class="btn alt" data-rm="${i}" style="padding:4px 10px" aria-label="Remove ${esc(c.n)}">Remove</button></div>`).join('') + `<label class="sub" for="nm">Name for pickup</label><input id="nm" placeholder="e.g. Mika" maxlength="24"><p class="price" style="font-size:18px">Total ${peso(t)}</p><div style="display:flex;gap:8px"><button class="btn alt" data-close style="flex:1">Keep browsing</button><button class="btn" id="place" style="flex:2" ${ui.cart.length ? '' : 'disabled'}>Place order</button></div>`;
+  if (!d.open) d.showModal();
+}
+
+export function showSent(o) {
+  $('#dlg').innerHTML = `<h2 style="margin-top:0">Order #${o.code} sent</h2><p>The barista has it, ${esc(o.who)}. Watch the status under Your orders, and pay at the counter when it says Ready.</p><button class="btn" data-close style="width:100%">Done</button>`;
+}
