@@ -6,10 +6,13 @@ import { draw, redraw } from './views.js';
 document.title = BRAND.name;
 $('#brand').textContent = BRAND.name;
 
+draw();
+
 const missing = !firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith('PASTE');
 if (missing) {
   $('#v').innerHTML = '<div class="banner">Add your Firebase keys to config.js to go live. Steps are in SETUP.md.</div>';
 } else {
+try {
   const data = await import('./data.js');
   const { bindEvents } = await import('./events.js');
   const fail = e => {
@@ -35,5 +38,9 @@ if (missing) {
 
   bindEvents(data, fail);
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+} catch (e) {
+  console.error(e);
+  S.err = 'Could not start the app: ' + (e.message || e);
+  draw();
 }
-draw();
+}
